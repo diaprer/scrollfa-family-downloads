@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScrollFA — téléchargement familial</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { max-width: 42rem; margin: auto; padding: 2rem 1.25rem; line-height: 1.5; background: #10141b; color: #f1f3f6; }
+  h1 { font-size: 1.75rem; }
+  .card { padding: 1.5rem; border-radius: 1rem; background: #202936; }
+  .brand { display: flex; align-items: center; gap: 1rem; }
+  .brand img { width: 4rem; height: 4rem; border-radius: 1rem; }
+  .steps { display: grid; gap: .75rem; padding: 0; list-style: none; }
+  .steps li { background: #202936; border-radius: .75rem; padding: .8rem 1rem; }
+  a.button { display: inline-block; padding: .8rem 1.2rem; background: #94c5ff; color: #111827; border-radius: .6rem; font-weight: 700; }
+  code { overflow-wrap: anywhere; }
+</style>
+<main>
+  <div class="brand"><img src="./icon.png" alt="Icône ScrollFA"><h1>ScrollFA</h1></div>
+  <p>Regardez les vidéos partagées par votre famille, à votre rythme.</p>
+  <div class="card" id="release" aria-live="polite">Version à vérifier avant téléchargement.</div>
+  <h2>Installer sur Android</h2>
+  <ol class="steps">
+    <li>① Touchez « Télécharger ScrollFA ».</li>
+    <li>② Ouvrez le fichier téléchargé.</li>
+    <li>③ Confirmez l’installation demandée par Android. Selon le téléphone, autorisez ce navigateur comme source d’installation.</li>
+  </ol>
+  <p>Gardez les protections Android actives. Votre téléphone peut afficher des avertissements.</p>
+  <p>ScrollFA est une application familiale distribuée directement, en dehors de Google Play. Android peut demander une confirmation lors de l'installation.</p>
+</main>
+<script>
+fetch('./release.json', { cache: 'no-store' }).then(response => {
+  if (!response.ok) throw new Error('release.json absent');
+  return response.json();
+}).then(release => {
+  if (release.packageName !== 'com.scrollfa' ||
+      !Number.isSafeInteger(release.versionCode) || release.versionCode <= 27 ||
+      !/^\d+\.\d+\.\d+-famille\.[1-9]\d*$/.test(release.versionName) ||
+      !/^https:\/\/[^/]+\/.+\.apk$/.test(release.apkUrl) ||
+      !/^[a-f0-9]{64}$/.test(release.sha256) ||
+      !/^[a-f0-9]{64}$/.test(release.certificateSha256)) throw new Error('Métadonnées invalides');
+  const card = document.getElementById('release');
+  const version = document.createElement('p');
+  version.textContent = 'Version ' + release.versionName + ' · code ' + release.versionCode;
+  const link = document.createElement('a');
+  link.className = 'button';
+  link.textContent = 'Télécharger ScrollFA';
+  link.href = release.apkUrl;
+  const checksum = document.createElement('p');
+  checksum.append('SHA-256 de l’APK · ');
+  const code = document.createElement('code');
+  code.textContent = release.sha256;
+  checksum.append(code);
+  card.replaceChildren(version, link, checksum);
+}).catch(() => {
+  document.getElementById('release').textContent = 'Aucune version vérifiée disponible.';
+});
+</script>
+</html>
